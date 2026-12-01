@@ -29,7 +29,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create_shortcut.ps1
 
 ## Everyday controls
 
-Use the blue button to start or stop streaming. Yellow minus minimizes the
+Opening the controller from the Desktop shortcut starts streaming and shows a QR
+code for the current receiver address. The blue button starts or stops streaming.
+Yellow minus minimizes the
 controller to the taskbar; red close hides it to the tray. Neither stops audio.
 The tray menu can quit the controller while keeping the service, or stop both.
 Exclusive-fullscreen games may cover the floating window.
@@ -57,7 +59,12 @@ you manually handle its self-signed certificate prompt.
 
 Select Listen and start playback. The same primary button disconnects the session.
 Regular listening does not require microphone permission. Background and locked-
-screen playback depend on the OS/browser; keep the page in the foreground.
+screen playback in the low-latency player depends on the OS/browser.
+
+To listen with the screen locked, open **Listen with screen off** in Safari on
+iPhone or iPad. Press Play, wait until you hear the PC, and lock the screen. The
+Safari player uses HLS and adds a few seconds of delay. It requires FFmpeg on
+the sending PC's `PATH`.
 
 The playback-buffer metric measures only the browser buffer, not end-to-end
 latency. Bluetooth headphones may add more delay. Start testing with the device's

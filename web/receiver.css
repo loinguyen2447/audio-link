@@ -31,3 +31,5 @@ footer{display:flex;align-items:center;justify-content:center;gap:7px;font-size:
 #mode-badge{display:inline-flex;padding:7px 11px;border-radius:10px;background:#edf1f6;color:#526176;font-weight:600}
 #mode-badge[data-transport="pcm"]{background:#e3f4ec;color:#18704f}
 #mode-badge[data-transport="opus"]{background:#fff0db;color:#865714}
+.background-link{display:block;margin-top:16px;color:#176ab8;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.background-player{display:block;width:100%;margin-top:20px}

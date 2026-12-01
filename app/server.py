@@ -43,6 +43,7 @@ from device_names import valid_id
 from web_languages import ui_payload
 from paths import WEB_DIR, DATA_DIR
 from pcm_transport import install_pcm_routes
+from background_audio import install_background_audio
 from audio_modes import capture_capabilities
 from ui_preferences import read_preferences
 from connection_settings import install_control_routes
@@ -789,6 +790,7 @@ def main() -> None:
     app = web.Application()
     app["pcs"] = set()
     install_pcm_routes(app, device_kind)
+    install_background_audio(app, args.port, LoopbackAudioTrack)
     install_control_routes(app)
     app.router.add_get("/", index)
     app.router.add_get('/status', status)

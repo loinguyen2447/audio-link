@@ -1,4 +1,5 @@
 """Small LAN audio controller. The bridge remains independent of the window."""
+from io import BytesIO
 import json
 import os
 import re
@@ -11,6 +12,7 @@ import time
 import urllib.request
 
 import psutil
+import segno
 from PySide6.QtCore import QObject, QPoint, QRunnable, QSettings, QSize, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QFontDatabase, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
@@ -377,6 +379,11 @@ class AudioPanel(QWidget):
         link_row.addWidget(self.address, 1)
         link_row.addWidget(self.copy)
         layout.addLayout(link_row)
+        self.receiver_qr = QLabel()
+        self.receiver_qr.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.receiver_qr.hide()
+        self.qr_key = None
+        layout.addWidget(self.receiver_qr)
         self.details_button = QPushButton()
         self.details_button.setObjectName('detailsToggle')
         self.details_button.setCheckable(True)
@@ -460,14 +467,12 @@ class AudioPanel(QWidget):
             self.poll = QTimer(self)
             self.poll.timeout.connect(lambda: self.run(self.bridge.status))
             self.poll.start(3000)
-            self.run(self.bridge.status)
+            self.start_streaming()
 
     def apply_scale(self, percent, save=True):
         self.scale_percent = percent
         factor = percent / 100
         px = lambda value: max(1, round(value * factor))
-        self.setFixedSize(px(344), px(500 if self.details_open else 330))
-        self.details_scroll.setFixedHeight(px(158))
         self.outer_layout.setContentsMargins(*([px(7)] * 4))
         self.card_layout.setContentsMargins(px(22), px(17), px(22), px(18))
         for layout, spacing in self.base_metrics:
@@ -487,6 +492,8 @@ class AudioPanel(QWidget):
             action.setChecked(action.data() == percent)
         if hasattr(self, 'tray'):
             self.render_state()
+        else:
+            self.render_receiver_qr('')
         if self.docked:
             self.dock_bottom_right()
         else:
@@ -620,7 +627,42 @@ class AudioPanel(QWidget):
         self.tray_power.setText(text)
         self.address.setText(self.state['url'] or self.t('address_hint'))
         self.copy.setEnabled(bool(self.state['url']))
+        self.render_receiver_qr(self.state['url'] if healthy else '')
         self.update_name()
+
+    def render_receiver_qr(self, url):
+        factor = self.scale_percent / 100
+        qr_height = round(168 * factor) if url else 0
+        dpr = self.receiver_qr.devicePixelRatioF()
+        key = (url, qr_height, dpr)
+        if key != self.qr_key:
+            self.qr_key = key
+            self.receiver_qr.setToolTip(url)
+            self.receiver_qr.setAccessibleName(f'QR · {url}' if url else '')
+            self.receiver_qr.clear()
+            if url:
+                code = segno.make_qr(url)
+                modules = code.symbol_size()[0]
+                image = BytesIO()
+                code.save(image, kind='png', scale=max(1, int(qr_height * dpr) // modules))
+                pixmap = QPixmap()
+                pixmap.loadFromData(image.getvalue(), 'PNG')
+                pixmap.setDevicePixelRatio(dpr)
+                self.receiver_qr.setPixmap(pixmap)
+                self.receiver_qr.setFixedHeight(qr_height)
+            self.receiver_qr.setVisible(bool(url))
+
+        extra = qr_height + self.card_layout.spacing() if url else 0
+        base = round(330 * factor) + extra
+        height = base
+        if self.details_open:
+            available = (self.screen() or QApplication.primaryScreen()).availableGeometry()
+            height = max(base + round(60 * factor), min(round(500 * factor) + extra, available.height() - 30))
+            self.details_scroll.setFixedHeight(height - base - round(12 * factor))
+        if self.size() != QSize(round(344 * factor), height):
+            self.setFixedSize(round(344 * factor), height)
+            if self.docked:
+                self.dock_bottom_right()
 
     def change_quality(self):
         try:
@@ -714,6 +756,11 @@ class AudioPanel(QWidget):
         self.power.setText(self.t('working'))
         self.run(self.bridge.stop if self.state['running'] else self.bridge.start)
 
+    def start_streaming(self):
+        if not self.busy and not self.state['running']:
+            self.power.setText(self.t('working'))
+            self.run(self.bridge.start)
+
     def stop_and_exit(self):
         if self.busy:
             return
@@ -784,6 +831,7 @@ def main():
             connection.close()
             connection.deleteLater()
         panel.reveal()
+        panel.start_streaming()
     singleton.newConnection.connect(wake_existing)
     panel.show()
     app.exec()

@@ -30,7 +30,8 @@ for language, messages in MODE_MESSAGES.items():
         assert '最高支持' not in panel.details_text.text() and 'Best supported' not in panel.details_text.text()
         panel.details_button.setChecked(True)
         assert panel.details_open and not panel.details_scroll.isHidden()
-        assert panel.height() == round(500 * scale / 100)
+        assert not panel.receiver_qr.isHidden() and not panel.receiver_qr.pixmap().isNull()
+        assert panel.height() > round(500 * scale / 100)
         panel.details_button.setChecked(False)
         assert not panel.details_open and panel.details_scroll.isHidden()
     state['clients'] = [{'kind': 'Browser'}]
