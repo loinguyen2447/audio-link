@@ -7,7 +7,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 ROOT_FILES = {'VERSION', 'README.md', 'README.en.md', 'LICENSE', 'requirements.txt', '.gitignore', '.gitattributes', 'setup.cmd', 'start.cmd', 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md'}
 DIRECTORIES = {'app', 'web', 'assets', 'docs', 'scripts', 'tests', '.github'}
-SUFFIXES = {'.py', '.html', '.css', '.js', '.png', '.ico', '.md', '.ps1', '.yml', '.txt'}
+SUFFIXES = {'.py', '.html', '.css', '.js', '.png', '.ico', '.icns', '.md', '.ps1', '.sh', '.plist', '.yml', '.txt'}
 VERSION = (ROOT / 'VERSION').read_text(encoding='ascii').strip()
 if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', VERSION):
     raise ValueError('VERSION must contain a semantic version such as 2.0.0')

@@ -28,12 +28,16 @@ import logging
 import queue as thread_queue
 import socket
 import ssl
+import sys
 import threading
 import time
 import uuid
 from pathlib import Path
 
-import pyaudiowpatch as pyaudio
+if sys.platform == 'darwin':
+    import pyaudio
+else:
+    import pyaudiowpatch as pyaudio
 from aiohttp import web
 from aiortc import MediaStreamTrack, RTCConfiguration, RTCPeerConnection, RTCSessionDescription, RTCRtpSender
 from aiortc.mediastreams import MediaStreamError
@@ -75,8 +79,21 @@ def _boost_capture_thread_priority() -> None:
         pass
 
 
+def select_macos_input(audio, device_index=None):
+    if device_index is not None:
+        device = audio.get_device_info_by_index(device_index)
+        if int(device['maxInputChannels']) < 1:
+            raise ValueError(f"{device['name']} has no input channels. Run with --list-devices.")
+        return device
+    for index in range(audio.get_device_count()):
+        device = audio.get_device_info_by_index(index)
+        if device['name'].strip().casefold() == 'blackhole 2ch' and int(device['maxInputChannels']) == 2:
+            return device
+    raise LookupError('BlackHole 2ch was not found. Install the driver, then select it in System Settings > Sound > Output.')
+
+
 class LoopbackCapture:
-    """Captures the PC's rendered output ("what you hear") via WASAPI loopback
+    """Captures rendered output through WASAPI or the BlackHole input on macOS
     in a background thread and fans the PCM chunks out to per-connection
     asyncio queues.
 
@@ -90,7 +107,11 @@ class LoopbackCapture:
     def __init__(self, loop: asyncio.AbstractEventLoop, device_index: int | None = None):
         self._loop = loop
         self._pa = pyaudio.PyAudio()
-        self.device = self._pick_device(device_index)
+        try:
+            self.device = self._pick_device(device_index)
+        except BaseException:
+            self._pa.terminate()
+            raise
         self.rate = int(self.device["defaultSampleRate"])
         # Keep mono/stereo; surround endpoints are downmixed before transport.
         self.native_channels = int(self.device["maxInputChannels"])
@@ -103,6 +124,8 @@ class LoopbackCapture:
         self._thread: threading.Thread | None = None
 
     def _pick_device(self, device_index: int | None) -> dict:
+        if sys.platform == 'darwin':
+            return select_macos_input(self._pa, device_index)
         if device_index is not None:
             device = self._pa.get_device_info_by_index(device_index)
             if not device.get("isLoopbackDevice"):
@@ -701,8 +724,9 @@ def print_banner(app: web.Application, port: int, scheme: str) -> None:
         for ip in others:
             print(f"      {scheme}://{ip}:{port}")
     print("=" * 66)
-    print("  If Windows Firewall prompts, ALLOW Python on private networks,")
-    print("  otherwise the phone cannot reach this server.")
+    if sys.platform == 'win32':
+        print("  If Windows Firewall prompts, ALLOW Python on private networks,")
+        print("  otherwise the phone cannot reach this server.")
     print(flush=True)
 
 
@@ -736,13 +760,23 @@ async def run_servers(app: web.Application, port: int, host: str = "127.0.0.1") 
 
 def list_loopback_devices() -> None:
     pa = pyaudio.PyAudio()
-    try:
-        default = pa.get_default_wasapi_loopback()
-    except (OSError, LookupError):
-        default = None
-    print("Capturable loopback devices for --device (each mirrors one output):")
-    for device in pa.get_loopback_device_info_generator():
-        marker = "   <- current default output" if default and device["index"] == default["index"] else ""
+    if sys.platform == 'darwin':
+        inputs = [pa.get_device_info_by_index(index) for index in range(pa.get_device_count())]
+        candidates = (device for device in inputs if device['maxInputChannels'] > 0)
+        try:
+            default = select_macos_input(pa)
+        except LookupError:
+            default = None
+        print('Core Audio inputs for --device (BlackHole 2ch captures system audio):')
+    else:
+        candidates = pa.get_loopback_device_info_generator()
+        try:
+            default = pa.get_default_wasapi_loopback()
+        except (OSError, LookupError):
+            default = None
+        print('Capturable loopback devices for --device (each mirrors one output):')
+    for device in candidates:
+        marker = "   <- default capture device" if default and device["index"] == default["index"] else ""
         print(
             f"  [{device['index']:3d}] {device['name']}  "
             f"({int(device['defaultSampleRate'])} Hz, {device['maxInputChannels']} ch){marker}"
@@ -768,12 +802,12 @@ def list_loopback_devices() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Stream Windows system audio to a browser via WebRTC.")
+    parser = argparse.ArgumentParser(description="Stream Windows or Mac system audio to a browser.")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT,
                         help=f"port serving both modes (HTTPS if a cert is available; default {DEFAULT_PORT})")
     parser.add_argument("--host", default="127.0.0.1", help="Address to bind; use your LAN IP for iPad access")
     parser.add_argument("--device", type=int, default=None,
-                        help="loopback device index to capture (default: mirror of the default output)")
+                        help="input device index (default: Windows loopback or BlackHole 2ch on macOS)")
     parser.add_argument("--mic-device", type=int, default=None,
                         help="output device index to play the phone's mic into (default: system default "
                              "output). Point at a virtual cable (VB-CABLE) to make the phone a real microphone.")

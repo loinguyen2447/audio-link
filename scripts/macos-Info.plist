@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDisplayName</key><string>Audio Link</string>
+  <key>CFBundleName</key><string>Audio Link</string>
+  <key>CFBundleExecutable</key><string>AudioLink</string>
+  <key>CFBundleIdentifier</key><string>com.github.loinguyen2447.audio-link</string>
+  <key>CFBundleIconFile</key><string>audio-link.icns</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>NSMicrophoneUsageDescription</key><string>Audio Link reads the BlackHole virtual input to send your Mac audio to devices on your local network.</string>
+</dict>
+</plist>

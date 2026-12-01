@@ -2,21 +2,21 @@
 
 **v2.0.0 · 2026-10-18** · [V2 发布说明 / Release notes](docs/RELEASE-v2.md)
 
-**让 Windows 电脑的声音，自由流转到浏览器。**
+**将 Windows 或 Mac 的系统音频传到浏览器。**
 
 Apple 风格悬浮控制窗与响应式网页接收端，适合手机、平板和另一台电脑。
 无需移动端 App、账号或云服务器。MIT 开源。
 
-Stream Windows system audio to a browser on your phone, tablet or another computer.
+Stream Windows or Mac system audio to a browser on your phone, tablet or another computer.
 No mobile app, account or cloud server required. MIT licensed.
 
-[English overview](#english-overview) · [Full English README](README.en.md) · [中文教程](docs/USAGE.zh-CN.md) · [English guide](docs/USAGE.en.md) · [安全说明 / Security](SECURITY.md)
+[English overview](#english-overview) · [Full English README](README.en.md) · [中文教程](docs/USAGE.zh-CN.md) · [English guide](docs/USAGE.en.md) · [MacBook (Tiếng Việt)](docs/MACOS.vi.md) · [安全说明 / Security](SECURITY.md)
 
 ![通用网页接收端](assets/screenshots/receiver.png)
 
 ## 功能
 
-- Windows WASAPI 系统音频采集，优先 PCM 无损传输，兼容 WebRTC / Opus。
+- Windows 通过 WASAPI 采集，macOS 通过 BlackHole 2ch 采集，支持 PCM 和 WebRTC / Opus。
 - 置顶悬浮窗、任务栏最小化、托盘控制、75%–130% 缩放与右下角停靠。
 - 名称旁的铅笔图标原位编辑；浏览器随机标识实现每台设备的名称记忆。
 - 简繁中文、英语、法语、德语、西班牙语、日语、韩语、俄语。
@@ -109,7 +109,7 @@ assets/screenshots/  文档截图，使用示例数据
 docs/                使用说明与架构说明
 scripts/             安装、启动、快捷方式、测试和源码打包
 tests/               界面、语言、设备记忆、API 与可选音频集成测试
-.github/workflows/   Windows CI
+.github/workflows/   Windows and macOS CI
 data/                本地自动生成；证书、日志和设备记录，不纳入 Git
 ```
 
@@ -134,7 +134,7 @@ node --check web/receiver.js
 - 没有登录或访问密码，只适合可信局域网，不要映射到公网。
 - 浏览器随机标识仅用于记住名称，不是身份验证；清理网站数据、换浏览器
   或更换访问地址后，可能需要重新命名。
-- 发送端目前只支持 Windows；接收网页不限定 iOS、Android 或设备品牌。
+- 发送端支持 Windows 和 macOS；接收网页不限定 iOS、Android 或设备品牌。
 - 麦克风模式必须由用户授权；普通聆听不需要麦克风权限。
 
 本项目衍生自 [Azec-Zuckerberg/pc-audio-to-iphone](https://github.com/Azec-Zuckerberg/pc-audio-to-iphone)。
@@ -143,8 +143,8 @@ node --check web/receiver.js
 
 ## English overview
 
-Audio Link streams Windows audio to a modern WebRTC-capable browser over a trusted LAN.
-The sender runs on Windows 10/11 with Python 3.12; receivers may be phones, tablets
+Audio Link streams Windows or Mac audio to a modern WebRTC-capable browser over a trusted LAN.
+The sender uses Python 3.12; receivers may be phones, tablets
 or computers. Audio Link includes a floating controller, taskbar/tray controls,
 device aliases, nine languages and a responsive browser UI.
 
@@ -156,6 +156,8 @@ Codex, an OpenAI API connection or a cloud server to stream audio.
 Review permission requests yourself; never expose the unauthenticated service publicly.
 
 ### Manual setup
+
+For macOS, follow the [MacBook setup guide](docs/MACOS.vi.md). The steps below are for Windows.
 
 1. Install Python 3.12 with the Windows `py` launcher.
 2. Run `setup.cmd`, then `start.cmd`.

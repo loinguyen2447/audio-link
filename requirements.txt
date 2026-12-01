@@ -1,8 +1,8 @@
-# Pinned to the versions this project was built and tested against
-# (Python 3.12, Windows 10).
+# Desktop sender dependencies for Python 3.12.
 aiortc==1.14.0          # WebRTC stack + Opus encoding
 aiohttp==3.14.1         # signaling endpoint + static file serving
-PyAudioWPatch==0.2.12.8 # PortAudio fork with WASAPI loopback support
+PyAudioWPatch==0.2.12.8; sys_platform == "win32" # WASAPI loopback support
+PyAudio==0.2.14; sys_platform == "darwin" # Core Audio with BlackHole
 av==16.1.0              # PyAV (aiortc's codec backend; pinned for reproducibility)
 PySide6-Essentials==6.12.0
 psutil==7.2.2

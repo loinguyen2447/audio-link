@@ -39,7 +39,7 @@ class BackgroundAudio:
                 '-hls_segment_filename', 'part-%d.ts', self.playlist.name,
                 cwd=self.folder, stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
-                creationflags=subprocess.CREATE_NO_WINDOW,
+                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
             )
             while time.monotonic() - self.last_request < 30:
                 frame = await track.recv()

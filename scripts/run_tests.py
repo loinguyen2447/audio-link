@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser()
 parser.add_argument('--audio-hardware', action='store_true', help='Also open WASAPI devices and real local WebRTC sessions')
 args = parser.parse_args()
-tests = ['test_naming.py', 'test_device_memory.py', 'test_languages.py', 'test_web_ui.py', 'test_pcm.py', 'test_preferences.py', 'test_audio_modes.py', 'test_quality_control.py', 'test_window.py', 'test_repository.py']
+tests = ['test_naming.py', 'test_device_memory.py', 'test_languages.py', 'test_web_ui.py', 'test_pcm.py', 'test_preferences.py', 'test_audio_modes.py', 'test_quality_control.py', 'test_window.py', 'test_repository.py', 'test_macos_input.py']
 if args.audio_hardware:
     tests += ['test_floating.py', 'test_device_connection.py']
 with tempfile.TemporaryDirectory(prefix='audio-link-tests-') as folder:

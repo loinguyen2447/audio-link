@@ -1,5 +1,7 @@
 name: Tests
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   windows:
     runs-on: windows-latest
@@ -15,3 +17,28 @@ jobs:
       - run: python scripts/run_tests.py
       - run: node --check web/receiver.js
       - run: python scripts/package_source.py
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: brew install portaudio
+      - run: bash scripts/setup-macos.sh
+      - run: .venv/bin/python scripts/run_tests.py
+      - run: .venv/bin/python app/server.py --list-devices
+      - run: |
+          app="$HOME/Applications/Audio Link.app"
+          test -x "$app/Contents/MacOS/AudioLink"
+          test -s "$app/Contents/Resources/audio-link.icns"
+          test "$(cat "$app/Contents/Resources/project-root")" = "$(pwd -P)"

@@ -13,8 +13,8 @@ import urllib.request
 
 import psutil
 import segno
-from PySide6.QtCore import QObject, QPoint, QRunnable, QSettings, QSize, Qt, QThreadPool, QTimer, Signal
-from PySide6.QtGui import QAction, QActionGroup, QColor, QFont, QFontDatabase, QIcon, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtCore import QObject, QPoint, QRunnable, QSettings, QSize, Qt, QThreadPool, QTimer, QUrl, Signal
+from PySide6.QtGui import QAction, QActionGroup, QColor, QDesktopServices, QFont, QFontDatabase, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QScrollArea, QStackedWidget, QSystemTrayIcon, QVBoxLayout, QWidget
 from device_names import DeviceNames, valid_id
@@ -26,12 +26,14 @@ from web_languages import WEB_MESSAGES
 from quality_control import QualityControl
 
 ROOT = PROJECT_ROOT
-PYTHON = ROOT / '.venv' / 'Scripts' / 'python.exe'
+PYTHON = ROOT / '.venv' / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
 if not PYTHON.exists():
-    PYTHON = Path(sys.executable).with_name('python.exe')
+    PYTHON = Path(sys.executable)
+    if sys.platform == 'win32':
+        PYTHON = PYTHON.with_name('python.exe')
 SERVER = Path(__file__).with_name('server.py')
 PORT = 8787
-CREATE_HIDDEN = subprocess.CREATE_NO_WINDOW
+CREATE_HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
 class Bridge:
@@ -214,7 +216,8 @@ class AudioPanel(QWidget):
         self.testing = testing
         self.settings = QSettings('AudioLink', 'Desktop')
         self.preferences_path = DATA_DIR / 'ui-preferences.json'
-        self.language = 'zh-CN' if testing else self.settings.value('language', 'zh-CN')
+        default_language = 'en' if sys.platform == 'darwin' else 'zh-CN'
+        self.language = 'zh-CN' if testing else self.settings.value('language', default_language)
         if self.language not in LANGUAGES:
             self.language = 'zh-CN'
         self.scale_percent = 100 if testing else int(self.settings.value('scale', 85))
@@ -441,7 +444,7 @@ class AudioPanel(QWidget):
         self.tray_power = menu.addAction('启动音频传输')
         self.tray_power.triggered.connect(self.toggle)
         self.folder_action = menu.addAction('打开软件目录')
-        self.folder_action.triggered.connect(lambda: os.startfile(ROOT))
+        self.folder_action.triggered.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(ROOT))))
         self.settings_action = menu.addMenu(self.view_menu)
         menu.addSeparator()
         self.quit_keep_action = menu.addAction('退出悬浮窗（保留服务）')

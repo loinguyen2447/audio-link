@@ -2,17 +2,18 @@
 
 **v2.0.0 · 2026-10-18** · [V2 release notes / 发布说明](docs/RELEASE-v2.md)
 
-Stream Windows system audio to a browser on your phone, tablet or another computer.
+Stream Windows or Mac system audio to a browser on your phone, tablet or another computer.
 An Apple-inspired desktop controller and responsive receiver UI, with no mobile app,
 account or cloud server required. MIT licensed.
 
-[中英文 / Bilingual](README.md) · [Usage guide](docs/USAGE.en.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
+[中英文 / Bilingual](README.md) · [Windows setup](docs/USAGE.en.md) · [Mac setup (Tiếng Việt)](docs/MACOS.vi.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md)
 
 ![Browser receiver](assets/screenshots/receiver.png)
 
 ## Highlights
 
-- WASAPI loopback capture, lossless PCM preferred, with WebRTC/Opus compatibility.
+- WASAPI loopback on Windows or BlackHole 2ch on macOS, with PCM and WebRTC/Opus playback.
+- QR code for the LAN receiver and a Safari player for listening with the screen off.
 - Floating window, taskbar minimization, tray controls, scaling and corner docking.
 - Pencil-button inline editing and per-browser device alias persistence.
 - Nine desktop/browser languages with live synchronization.
@@ -62,12 +63,17 @@ actual format, playback buffer and cumulative underruns. Jitter, clock drift and
 locking can still interrupt playback. Reverse microphone remains Opus. Developers can
 run `node tests/test_worklet.js` for sample-processing tests.
 
-The sender requires Windows 10/11, Python 3.12 with the Windows `py` launcher,
-and an enabled playback device. Receivers need a modern WebRTC-capable browser.
+On a Mac sender, install Python 3.12, PortAudio and BlackHole 2ch, then run
+`bash scripts/setup-macos.sh` to install **Audio Link.app** in `~/Applications`.
+Select BlackHole as the Mac's sound output before launching. FFmpeg enables the
+Safari screen-off player. See the [Mac setup guide](docs/MACOS.vi.md) for commands.
+
+On Windows, install Python 3.12 with the `py` launcher and enable a playback device.
+Receivers need a modern WebRTC-capable browser.
 
 1. Clone or extract the source.
 2. Run `setup.cmd`, then `start.cmd`.
-3. Start the service in the floating window.
+3. Wait for the floating window to start the service and show its QR code.
 4. On a device connected to the same router, open the displayed HTTPS address.
 5. Only after verifying that the address is your own computer, handle its
    self-signed certificate prompt manually. Select Listen and start playback.
